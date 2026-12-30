@@ -115,13 +115,12 @@ BBKNNIntegration  <- function(object, features = NULL, layers = "counts", conda_
 
   batches <- SeuratWrappers:::.FindBatches(object, layers = layers)
   if (normalization.method=="SCT") {
-    object <- JoinLayers(object =object, assay = "RNA")
+    DefaultAssay(object) <- "RNA"
+    object <- JoinLayers(object, assay = "RNA")
     #object <- JoinLayers(object =object, assay = "SCT")
-    #object <- JoinLayers(object =object, assay = "Spatial")
   } else {
     object <- JoinLayers(object = object, layers = "counts")
   }
-
 
   ## BBKNN takes all genes as input, hence no need to subset to the HVG
   adata <- sc$AnnData(X   = scipy$sparse$csr_matrix(Matrix::t(LayerData(object, layer = "counts"))),
