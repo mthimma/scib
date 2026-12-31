@@ -10,6 +10,16 @@ License: What license is it under?
 Encoding: UTF-8
 LazyData: true
 Depends: R (>= 4.0.1)
-Imports: Seurat (>= 5.0.0)
+Imports:
+    tidyverse,
+    reshape2,
+    ggplot2,
+    gridExtra,
+    writexl,
+    patchwork,
+    ComplexHeatmap,
+    ggnewscale,
+    ggrepel,
+    Seurat (>= 5.0.0)
 URL: https://github.com/mthimma/scib
 BugReports: https://github.com/mthimma/scib/issues
