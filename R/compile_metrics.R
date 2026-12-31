@@ -80,7 +80,8 @@ dirs <- list.dirs(root, recursive = FALSE)
 dirs <- grep("HumanLiverHepatocyte|MouseEmbryonicDevelopment_BCells", dirs, invert = TRUE, value = TRUE)
 
 res <- lapply(dirs, process_project) |> dplyr::bind_rows()
-writexl::write_xlsx(res, paste0(root, "/BenchmarkedDatasetswithMetrics.xlsx"))
+fn <- "/BenchmarkedDatasetswithMetrics.xlsx"
+writexl::write_xlsx(res, paste0(root, fn ))
 
 
 ## Long format ----
