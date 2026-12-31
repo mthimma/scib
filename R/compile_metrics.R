@@ -1,11 +1,10 @@
 # SETUP -------------------------------------------------------------------
 
-pacman::p_load(tidyverse, reshape2, ggplot2, gridExtra, writexl, 
-               patchwork, ComplexHeatmap, ggnewscale, ggrepel)
+#pacman::p_load(tidyverse, reshape2, ggplot2, gridExtra, writexl, 
+#               patchwork, ComplexHeatmap, ggnewscale, ggrepel)
 rm(list=ls())
 
 root <- "C://Manjula/scIntegration_local/datasets_benchmarked/"
-
 #setwd(root)
 
 ## Functions ---------------------------------------------------------------
