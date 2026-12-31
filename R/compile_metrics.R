@@ -75,14 +75,16 @@ make_heatmap <- function(obj, V, project_levels, offset = 0.001){
 
 # LOAD DATA  -----------------------------------------------------------
 
+write_results <- function() {
+  dirs <- list.dirs(root, recursive = FALSE)
+  dirs <- grep("HumanLiverHepatocyte|MouseEmbryonicDevelopment_BCells", dirs, invert = TRUE, value = TRUE)
 
-dirs <- list.dirs(root, recursive = FALSE)
-dirs <- grep("HumanLiverHepatocyte|MouseEmbryonicDevelopment_BCells", dirs, invert = TRUE, value = TRUE)
+  res <- lapply(dirs, process_project) |> dplyr::bind_rows()
+  fn <- "/BenchmarkedDatasetswithMetrics.xlsx"
+  writexl::write_xlsx(res, paste0(root, fn ))
+  }
 
-res <- lapply(dirs, process_project) |> dplyr::bind_rows()
-fn <- "/BenchmarkedDatasetswithMetrics.xlsx"
-writexl::write_xlsx(res, paste0(root, fn ))
-
+write_results()
 
 ## Long format ----
 res <- res %>% 
