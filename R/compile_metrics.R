@@ -2,9 +2,9 @@
 
 #pacman::p_load(tidyverse, reshape2, ggplot2, gridExtra, writexl, 
 #               patchwork, ComplexHeatmap, ggnewscale, ggrepel)
-rm(list=ls())
+#rm(list=ls())
 
-root <- "C://Manjula/scIntegration_local/datasets_benchmarked/"
+#root <- "C://Manjula/scIntegration_local/datasets_benchmarked/"
 #setwd(root)
 
 ## Functions ---------------------------------------------------------------
@@ -75,16 +75,36 @@ make_heatmap <- function(obj, V, project_levels, offset = 0.001){
 
 # LOAD DATA  -----------------------------------------------------------
 
-write_results <- function() {
-  dirs <- list.dirs(root, recursive = FALSE)
-  dirs <- grep("HumanLiverHepatocyte|MouseEmbryonicDevelopment_BCells", dirs, invert = TRUE, value = TRUE)
+#' Write benchmarked dataset results
+#'
+#' @param root Directory containing benchmarked datasets.
+#' @return Data frame containing benchmark results.
+#' @export
+write_results <- function(root) {
 
-  res <- lapply(dirs, process_project) |> dplyr::bind_rows()
-  fn <- "/BenchmarkedDatasetswithMetrics.xlsx"
-  writexl::write_xlsx(res, paste0(root, fn ))
-  }
+    if (!dir.exists(root)) {
+        stop("Directory does not exist: ", root)
+    }
 
-write_results()
+    dirs <- list.dirs(root, recursive = FALSE)
+
+    dirs <- grep(
+        "HumanLiverHepatocyte|MouseEmbryonicDevelopment_BCells",
+        dirs,
+        invert = TRUE,
+        value = TRUE
+    )
+
+    res <- lapply(dirs, process_project) |>
+        dplyr::bind_rows()
+
+    fn <- file.path(root, "BenchmarkedDatasetswithMetrics.xlsx")
+
+    writexl::write_xlsx(res, fn)
+
+    invisible(res)
+}
+
 
 ## Long format ----
 res <- res %>% 
