@@ -107,12 +107,12 @@ write_results <- function(root) {
 
 
 ## Long format ----
-res <- res %>% 
-  rownames_to_column("Project") %>% 
-  select(-contains("lisi_median"), -contains("_n_batch")) %>% 
-  pivot_longer(cols = -Project) %>% 
+res <- res |>
+  rownames_to_column("Project") |>
+  select(-contains("lisi_median"), -contains("_n_batch")) |>
+  pivot_longer(cols = -Project) |> 
   mutate(name = str_replace(name, "lisi_mean", "lisi"),
-         name = str_replace(name, "time_minutes", "minutes_time")) %>% 
+         name = str_replace(name, "time_minutes", "minutes_time")) |> 
   separate(name, into = c("tool", "metric", "purpose"), sep = "_")
 
 
@@ -136,24 +136,24 @@ rm(dirs, process_project, dmap)
 
 # CELLTYPE -------------------------------------------------------
 
-res_celltype <- res %>% 
-  filter(purpose == "celltype") %>% 
+res_celltype <- res |> 
+  filter(purpose == "celltype") |>
   mutate(value  = ifelse(metric == "lisi", 1 - value, value),
-         metric = ifelse(metric == "lisi", "1 - lisi", metric)) %>% 
+         metric = ifelse(metric == "lisi", "1 - lisi", metric)) |> 
   select(-purpose)
 
 
 
 ## Unintegrated ranking ----------------------------------------------------
 
-res_celltype_unint <- res_celltype %>% 
-  filter(tool=="Unintegrated") %>% 
-  select(-tool) %>% 
-  pivot_wider(names_from = metric, values_from = value) %>% 
-  mutate(average = rowMeans(across(-Project), na.rm = TRUE)) %>%
+res_celltype_unint <- res_celltype |> 
+  filter(tool=="Unintegrated") |> 
+  select(-tool) |>
+  pivot_wider(names_from = metric, values_from = value) |> 
+  mutate(average = rowMeans(across(-Project), na.rm = TRUE)) |>
   arrange(average)
 
-res_celltype_unint %>%
+res_celltype_unint |>
   write_csv(paste0(root,"CellTypeMetrics_unintegrated.csv"))
 
 PL <- res_celltype_unint$Project
@@ -184,14 +184,14 @@ res_batch <- res %>%
 
 ## Unintegrated ranking ----------------------------------------------------
 
-res_batch_unint <- res_batch %>% 
-  filter(tool=="Unintegrated") %>% 
-  select(-tool) %>% 
-  pivot_wider(names_from = metric, values_from = value) %>% 
-  mutate(average = rowMeans(across(-Project), na.rm = TRUE)) %>%
+res_batch_unint <- res_batch |>
+  filter(tool=="Unintegrated") |> 
+  select(-tool) |>
+  pivot_wider(names_from = metric, values_from = value) |> 
+  mutate(average = rowMeans(across(-Project), na.rm = TRUE)) |>
   arrange(average)
 
-res_batch_unint %>%
+res_batch_unint |>
   write_csv(paste0(root,"batchMetrics_unintegrated.csv"))
 
 PL <- res_batch_unint$Project
