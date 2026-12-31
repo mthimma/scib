@@ -6,7 +6,7 @@ rm(list=ls())
 
 root <- "C://Manjula/scIntegration_local/datasets_benchmarked/"
 
-setwd(root)
+#setwd(root)
 
 ## Functions ---------------------------------------------------------------
 
