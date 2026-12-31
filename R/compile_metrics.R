@@ -34,7 +34,7 @@ process_project <- function(project_path) {
   })
   
   # Combine all metrics for this dataset
-  df <- bind_rows(df_list)
+  df <- dplyr::bind_rows(df_list)
   
   # Spread into wide format (1 row)
   out <- df %>%
