@@ -113,7 +113,7 @@ res <- res |>
   pivot_longer(cols = -Project) |> 
   mutate(name = str_replace(name, "lisi_mean", "lisi"),
          name = str_replace(name, "time_minutes", "minutes_time")) |> 
-  separate(name, into = c("tool", "metric", "purpose"), sep = "_")
+  tidyr::separate(name, into = c("tool", "metric", "purpose"), sep = "_")
 
 
 ## Short name for each project ----
