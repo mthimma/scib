@@ -1,49 +1,80 @@
-rm(list=ls())
-library(tidyverse)
-setwd("/data-A/scIntegration/scripts/")
+#' Generate scIB benchmarking commands
+#'
+#' @param datasets Dataset filenames relative to datasets_path.
+#' @param datasets_path Input dataset directory.
+#' @param results_path Output results directory.
+#' @param script_path Path to run_integration.R.
+#' @param command_file Output shell script filename.
+#' @param tools Integration methods.
+#' @param batches Number of batches.
+#' @param norm_methods Normalisation methods.
+#' @return Data frame containing parameters and commands.
+#' @export
+generate_commands <- function(
+    datasets,
+    datasets_path,
+    results_path,
+    script_path,
+    command_file = "run_benchmark.sh",
+    tools = c("BBKNN", "CCA", "CONOS", "FastMNN",
+              "Harmony", "LIGER", "RPCA", "SCANORAMA",
+              "SCMC", "scVI", "Unintegrated"),
+    batches = c(3, 5, 10),
+    norm_methods = c("LogNormalize", "SCT")
+) {
 
-##########################
-## Generate the scripts ##
-##########################
+  parameters <- expand.grid(
+    itool = tools,
+    dataset = datasets,
+    batch_name = paste0("nbatch_", batches),
+    norm_method = norm_methods,
+    stringsAsFactors = FALSE
+  )
 
-#today <- gsub("-", "", as.Date( Sys.Date() ))
+  parameters$data_file <- file.path(
+    datasets_path, parameters$dataset
+  )
 
-#datasets <- c("GepLiver/GepLiver_NAFLD.rda")
-datasets <- c("TS_Blood/blood50k.rda")
-#datasets <-  c("MouseEmbryonicDevelopment/MED_Cardiomyocytes.rda")
-#datasets <- c("MouseEmbryonicDevelopment/MED_BCells.rda")
-#datasets <- c("/HumanLiverHepatocyte/HumanLiverHepatocytes.rda")
-#datasets <- c("/LungAdenoCarcinoma/LAD_Norm:walLung.rda")
-#datasets <- c("/LungAdenoCarcinoma/LAD_NormalLymphNode.rda")
-#datasets <- c("/LungAdenoCarcinoma/LAD_tumourLung.rda")
+  parameters$id <- tools::file_path_sans_ext(
+    basename(parameters$data_file)
+  )
 
-parameters <- expand.grid(
-  itool       = c("BBKNN", "CCA", "CONOS", "FastMNN", "Harmony", "LIGER", "RPCA", "SCANORAMA", "SCMC", "scVI", "Unintegrated"),
-  data_file   = paste0("/data-A/scIntegration/datasets/", datasets),
-  batch_name  = paste0("nbatch_", c(3,5,10)),
-  norm_method = c("LogNormalize", "SCT")
-  ) %>%
-  mutate_all(as.character) %>%
-  mutate( id = gsub(".rda", "", basename(data_file)) )
+  out_dir <- file.path(
+    results_path,
+    dirname(parameters$dataset),
+    parameters$batch_name
+  )
 
-out_dir <- file.path(
-  gsub("datasets/", "results/", dirname(parameters$data_file)), ## was 
-  #paste0(gsub("datasets/", "results/", dirname(parameters$data_file)),"_TumourLung"),
-  parameters$batch_name)
+  for (d in unique(out_dir))
+    dir.create(d, recursive = TRUE, showWarnings = FALSE)
 
-sapply( unique(out_dir), function(x) system( paste0("mkdir -p ", x) ) )
+  parameters$out_fn <- file.path(
+    out_dir,
+    paste0(parameters$itool, "_",
+           parameters$norm_method, "_testing.csv")
+  )
 
-parameters$out_fn <- paste0(out_dir, "/", parameters$itool, "_", parameters$norm_method, "_testing.csv")
-rm(out_dir)
+  parameters$log_fn <- sub(
+    "\\.csv$", ".log", parameters$out_fn
+  )
 
-## generate the commands
+  parameters$cmd <- with(parameters, paste(
+    "Rscript", shQuote(script_path),
+    shQuote(data_file),
+    shQuote(batch_name),
+    shQuote(norm_method),
+    shQuote(itool),
+    shQuote(out_fn),
+    ">", shQuote(log_fn), "2>&1"
+  ))
 
-cmd <- with(parameters,
-            paste("R --no-save < /data-A/scIntegration/scripts/run_integration.R",
-                  data_file, batch_name, norm_method, itool, out_fn,
-                   " > ",  gsub(".csv", ".log", out_fn)))
-cmd
+  dir.create(dirname(command_file),
+             recursive = TRUE, showWarnings = FALSE)
 
-## write out the commands
-cat(cmd,  file="run_TSBlood50k_twonormethods.sh", sep="\n")
+  writeLines(
+    c("#!/bin/bash", parameters$cmd),
+    command_file
+  )
 
+  invisible(parameters)
+}

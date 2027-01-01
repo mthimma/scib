@@ -20,6 +20,11 @@ Imports:
     ComplexHeatmap,
     ggnewscale,
     ggrepel,
-    Seurat (>= 5.0.0)
+    Seurat (>= 5.0.0),
+    dplyr,
+    tidyr,
+    readr,
+    patchwork
 URL: https://github.com/mthimma/scib
 BugReports: https://github.com/mthimma/scib/issues
+Config/roxygen2/version: 8.1.2
